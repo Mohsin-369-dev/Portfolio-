@@ -63,6 +63,8 @@ function initCursorSpotlight() {
 
 /* 3. Dynamic Card Spotlight Glow on Mouse Move */
 function initCardGlowEffects() {
+  if (window.matchMedia('(pointer: coarse)').matches) return;
+
   const glowingCards = document.querySelectorAll('[data-glow]');
   
   glowingCards.forEach((card) => {
@@ -157,20 +159,45 @@ function initLiveClock() {
 function initMobileMenu() {
   const toggleBtn = document.getElementById('menuToggle');
   const navMenu = document.getElementById('navMenu');
+  const header = document.getElementById('navbar');
   if (!toggleBtn || !navMenu) return;
 
-  toggleBtn.addEventListener('click', () => {
-    const isOpen = navMenu.classList.toggle('open');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'nav-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(backdrop);
+
+  const setMenuOpen = (isOpen) => {
+    navMenu.classList.toggle('open', isOpen);
     toggleBtn.classList.toggle('active', isOpen);
-    toggleBtn.setAttribute('aria-expanded', isOpen);
+    backdrop.classList.toggle('open', isOpen);
+    document.body.classList.toggle('menu-open', isOpen);
+    if (header) header.classList.toggle('menu-open', isOpen);
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    const isOpen = !navMenu.classList.contains('open');
+    setMenuOpen(isOpen);
   });
 
+  backdrop.addEventListener('click', () => setMenuOpen(false));
+
   navMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      navMenu.classList.remove('open');
-      toggleBtn.classList.remove('active');
-      toggleBtn.setAttribute('aria-expanded', 'false');
-    });
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+      setMenuOpen(false);
+      toggleBtn.focus();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768 && navMenu.classList.contains('open')) {
+      setMenuOpen(false);
+    }
   });
 }
 
