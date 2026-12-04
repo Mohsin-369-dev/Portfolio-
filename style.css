@@ -1272,7 +1272,8 @@ ul, ol {
   align-items: center;
 }
 
-.wf-box {
+.wf-box,
+.wf-cross-box {
   position: relative;
   height: 160px;
   background: rgba(255, 255, 255, 0.02);
@@ -1310,6 +1311,8 @@ ul, ol {
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(168, 85, 247, 0.2);
+  text-align: center;
+  max-width: calc(100% - 16px);
 }
 
 .wf-details {
@@ -1784,6 +1787,12 @@ ul, ol {
   }
   .recruiter-highlights {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .nav-links {
+    gap: 20px;
   }
 }
 

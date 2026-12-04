@@ -82,9 +82,23 @@ function initCardGlowEffects() {
 function initScrollSpy() {
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-links .nav-link');
+  if (!sections.length || !navLinks.length) return;
+
+  const setActiveLink = (id) => {
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+    });
+  };
 
   const onScroll = () => {
     const scrollPos = window.scrollY + 120;
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+    if (atBottom) {
+      const lastSection = sections[sections.length - 1];
+      setActiveLink(lastSection.getAttribute('id'));
+      return;
+    }
 
     sections.forEach((section) => {
       const top = section.offsetTop;
@@ -92,18 +106,13 @@ function initScrollSpy() {
       const id = section.getAttribute('id');
 
       if (scrollPos >= top && scrollPos < top + height) {
-        navLinks.forEach((link) => {
-          if (link.getAttribute('href') === `#${id}`) {
-            link.classList.add('active');
-          } else {
-            link.classList.remove('active');
-          }
-        });
+        setActiveLink(id);
       }
     });
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 /* 5. Copy Email to Clipboard */
