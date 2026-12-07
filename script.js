@@ -63,8 +63,6 @@ function initCursorSpotlight() {
 
 /* 3. Dynamic Card Spotlight Glow on Mouse Move */
 function initCardGlowEffects() {
-  if (window.matchMedia('(pointer: coarse)').matches) return;
-
   const glowingCards = document.querySelectorAll('[data-glow]');
   
   glowingCards.forEach((card) => {
@@ -82,23 +80,9 @@ function initCardGlowEffects() {
 function initScrollSpy() {
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-links .nav-link');
-  if (!sections.length || !navLinks.length) return;
-
-  const setActiveLink = (id) => {
-    navLinks.forEach((link) => {
-      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-    });
-  };
 
   const onScroll = () => {
     const scrollPos = window.scrollY + 120;
-    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-
-    if (atBottom) {
-      const lastSection = sections[sections.length - 1];
-      setActiveLink(lastSection.getAttribute('id'));
-      return;
-    }
 
     sections.forEach((section) => {
       const top = section.offsetTop;
@@ -106,13 +90,18 @@ function initScrollSpy() {
       const id = section.getAttribute('id');
 
       if (scrollPos >= top && scrollPos < top + height) {
-        setActiveLink(id);
+        navLinks.forEach((link) => {
+          if (link.getAttribute('href') === `#${id}`) {
+            link.classList.add('active');
+          } else {
+            link.classList.remove('active');
+          }
+        });
       }
     });
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 }
 
 /* 5. Copy Email to Clipboard */
@@ -168,45 +157,20 @@ function initLiveClock() {
 function initMobileMenu() {
   const toggleBtn = document.getElementById('menuToggle');
   const navMenu = document.getElementById('navMenu');
-  const header = document.getElementById('navbar');
   if (!toggleBtn || !navMenu) return;
 
-  const backdrop = document.createElement('div');
-  backdrop.className = 'nav-backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(backdrop);
-
-  const setMenuOpen = (isOpen) => {
-    navMenu.classList.toggle('open', isOpen);
-    toggleBtn.classList.toggle('active', isOpen);
-    backdrop.classList.toggle('open', isOpen);
-    document.body.classList.toggle('menu-open', isOpen);
-    if (header) header.classList.toggle('menu-open', isOpen);
-    toggleBtn.setAttribute('aria-expanded', String(isOpen));
-  };
-
   toggleBtn.addEventListener('click', () => {
-    const isOpen = !navMenu.classList.contains('open');
-    setMenuOpen(isOpen);
+    const isOpen = navMenu.classList.toggle('open');
+    toggleBtn.classList.toggle('active', isOpen);
+    toggleBtn.setAttribute('aria-expanded', isOpen);
   });
-
-  backdrop.addEventListener('click', () => setMenuOpen(false));
 
   navMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => setMenuOpen(false));
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && navMenu.classList.contains('open')) {
-      setMenuOpen(false);
-      toggleBtn.focus();
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 768 && navMenu.classList.contains('open')) {
-      setMenuOpen(false);
-    }
+    link.addEventListener('click', () => {
+      navMenu.classList.remove('open');
+      toggleBtn.classList.remove('active');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    });
   });
 }
 

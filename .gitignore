@@ -1,3 +1,19 @@
-node_modules
-.git
-figma_thumbnail.png
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Build outputs, caches, and logs
+dist/
+.vite/
+*.log
+npm-debug.log*
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
